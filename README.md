@@ -205,10 +205,6 @@ Traduzir o pseudocódigo acima para um código limpo em `scripts/dyna_q_plus.py`
 
 Para testar a formalização, reproduzimos os dois cenários clássicos de Sutton & Barto (2018, § 8.3) em uma grade $6 \times 9$ com recompensa $1$ ao atingir o objetivo $(0, 8)$ e $0$ nos demais passos, comparando **Q-learning** ($n = 0$, linha de base *model-free*), **Dyna-Q** ($n = 50, \kappa = 0$, linha de base *model-based* sem bônus) e **Dyna-Q+** ($n = 50, \kappa = 10^{-3}$). Todos os experimentos foram executados com **20 sementes** independentes, reportando média e faixa de desvio padrão ($\pm 1\sigma$).
 
-## Experimento: o bônus $\kappa\sqrt{\tau}$ recupera o agente quando o ambiente muda?
-
-Para testar a formalização, reproduzimos os dois cenários clássicos de Sutton & Barto (2018, § 8.3) em uma grade $6 \times 9$ com recompensa $1$ ao atingir o objetivo $(0, 8)$ e $0$ nos demais passos, comparando **Q-learning** ($n = 0$, linha de base *model-free*), **Dyna-Q** ($n = 50, \kappa = 0$, linha de base *model-based* sem bônus) e **Dyna-Q+** ($n = 50, \kappa = 10^{-3}$). Todos os experimentos foram executados com **20 sementes** independentes, reportando média e faixa de desvio padrão ($\pm 1\sigma$).
-
 ### 1. Labirinto com bloqueio (*Blocking Maze*, Fig. 8.4)
 
 Nos primeiros 1000 passos, a única passagem para o objetivo está na coluna da direita; em $t = 1000$, essa passagem é fechada e uma nova se abre à esquerda.
@@ -239,20 +235,6 @@ Para medir o custo do bônus de exploração, varremos $\kappa \in \{0, 10^{-5},
 
 * **O que a figura mostra:** a curva exibe o formato em **U invertido** com uma queda abrupta para valores altos de $\kappa$. Na linha de base ($\kappa = 0$, Dyna-Q), o retorno é $283{,}9 \pm 29{,}6$. Para $\kappa = 10^{-5}$ e $\kappa = 10^{-4}$, o desempenho sobe para um patamar intermediário ($318{,}4 \pm 7{,}7$) devido à exploração inicial mais estável (ações não tentadas no modelo), mas sem força suficiente para descobrir o atalho. O pico ocorre em **$\kappa = 10^{-3}$**, atingindo **$364{,}1 \pm 8{,}8$**. A partir de $\kappa = 5\cdot 10^{-3}$, o desempenho colapsa para **$7{,}0 \pm 2{,}2$** (mantendo-se entre $6{,}5$ e $6{,}7$ até $\kappa = 10^{-1}$).
 * **Por que era esse o resultado esperado:** o bônus $\kappa\sqrt{\tau}$ governa o equilíbrio entre recompensa real e curiosidade artificial. Quando $\kappa$ é pequeno demais ($\le 10^{-4}$), o bônus não supera a diferença de valor do caminho atual dentro do horizonte de 6000 passos. Quando $\kappa$ cresce demais ($\ge 5\cdot 10^{-3}$), o retorno descontado acumulado de vagar coletando bônus no planejamento — da ordem de $\frac{\kappa\sqrt{\tau}}{1 - \gamma} = 20\,\kappa\sqrt{\tau}$ para $\gamma = 0{,}95$ — rapidamente ultrapassa a recompensa real do objetivo ($1{,}0$), levando o agente a abandonar o alvo para revisitar indefinidamente células antigas do labirinto.
-* **Por que era esse o resultado esperado:** este é o experimento que prova o ponto central. Como o ambiente melhorou sem quebrar a política atual, o Dyna-Q não tem motivo para duvidar do seu modelo. No Dyna-Q+, o crescimento de $\kappa\sqrt{\tau}$ sobre as ações voltadas para a parede direita torna aquela região temporariamente mais atraente no planejamento, induzindo o agente a testar a antiga parede, descobrir a passagem livre e adotar o atalho.
-
-A animação abaixo ilustra esse mecanismo em uma execução individual (gerada por `scripts/dyna_animacao.py`): enquanto o mapa de calor de $\max_a Q(s, a)$ e as setas da política do **Dyna-Q** permanecem presos à esquerda após $t = 3000$, o **Dyna-Q+** redireciona as setas para o atalho à direita, coincidindo com a mudança de inclinação na curva de recompensa acumulada.
-
-![Evolução da política no labirinto com atalho](media/dyna_atalho.gif)
-
-### 3. Varredura de $\kappa$ no labirinto com atalho
-
-Para medir o custo do bônus de exploração, varremos $\kappa \in \{0, 10^{-5}, 10^{-4}, 10^{-3}, 5\cdot 10^{-3}, 10^{-2}, 5\cdot 10^{-2}, 10^{-1}\}$ no *Shortcut Maze* com 20 sementes.
-
-![Varredura de kappa no labirinto com atalho](media/dyna_varredura.png)
-
-* **O que a figura mostra:** a curva exibe o formato clássico em **U invertido** (como no estudo de parâmetros da Aula 02). Para $\kappa = 0$ e $\kappa = 10^{-5}$, o desempenho fica estagnado no patamar do Dyna-Q (`[PREENCHER]`). O pico ocorre em $\kappa = $ `[PREENCHER]`, com `[PREENCHER]` de recompensa acumulada. Para valores altos ($\kappa \ge 5\cdot 10^{-2}$), o desempenho cai drasticamente (`[PREENCHER]`).
-* **Por que era esse o resultado esperado:** o bônus $\kappa\sqrt{\tau}$ governa diretamente o dilema exploração × explotação sobre o modelo. Pequeno demais, nunca supera a diferença entre o caminho antigo e o desconhecido; grande demais, faz o bônus artificial superar o valor descontado da recompensa real do objetivo, levando o agente a abandonar o atalho para revisitar cantos irrelevantes do labirinto.
 
 ---
 
